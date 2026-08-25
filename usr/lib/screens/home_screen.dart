@@ -137,6 +137,7 @@ class _DailyView extends StatelessWidget {
                     return Card(
                       margin: const EdgeInsets.only(bottom: 8.0),
                       child: ListTile(
+                        onTap: () => _showEditDialog(context, entry, state),
                         leading: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
@@ -166,6 +167,54 @@ class _DailyView extends StatelessWidget {
         );
       },
     );
+  }
+
+  Future<void> _showEditDialog(BuildContext context, TimeEntry entry, TimeTrackerState state) async {
+    TimeOfDay? newInTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(entry.punchIn),
+      helpText: 'Edit Punch In Time',
+    );
+
+    if (newInTime == null) return;
+
+    TimeOfDay? newOutTime;
+    if (entry.punchOut != null) {
+      if (!context.mounted) return;
+      newOutTime = await showTimePicker(
+        context: context,
+        initialTime: TimeOfDay.fromDateTime(entry.punchOut!),
+        helpText: 'Edit Punch Out Time',
+      );
+      if (newOutTime == null) return;
+    }
+
+    final updatedPunchIn = DateTime(
+      entry.punchIn.year,
+      entry.punchIn.month,
+      entry.punchIn.day,
+      newInTime.hour,
+      newInTime.minute,
+    );
+
+    DateTime? updatedPunchOut;
+    if (newOutTime != null && entry.punchOut != null) {
+      updatedPunchOut = DateTime(
+        entry.punchOut!.year,
+        entry.punchOut!.month,
+        entry.punchOut!.day,
+        newOutTime.hour,
+        newOutTime.minute,
+      );
+    }
+
+    final updatedEntry = TimeEntry(
+      id: entry.id,
+      punchIn: updatedPunchIn,
+      punchOut: updatedPunchOut ?? entry.punchOut,
+    );
+
+    state.updateEntry(updatedEntry);
   }
 }
 

@@ -35,7 +35,10 @@ class TimeTrackerState extends ChangeNotifier {
 
   void punchIn() {
     if (isCurrentlyPunchedIn) return;
-    _entries.add(TimeEntry(punchIn: DateTime.now()));
+    _entries.add(TimeEntry(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      punchIn: DateTime.now(),
+    ));
     saveData();
     notifyListeners();
   }
@@ -46,12 +49,26 @@ class TimeTrackerState extends ChangeNotifier {
     final lastEntry = _entries.removeLast();
     _entries.add(
       TimeEntry(
+        id: lastEntry.id,
         punchIn: lastEntry.punchIn,
         punchOut: DateTime.now(),
       ),
     );
     saveData();
     notifyListeners();
+  }
+
+  void updateEntry(String id, DateTime newPunchIn, DateTime? newPunchOut) {
+    final index = _entries.indexWhere((e) => e.id == id);
+    if (index != -1) {
+      _entries[index] = TimeEntry(
+        id: id,
+        punchIn: newPunchIn,
+        punchOut: newPunchOut,
+      );
+      saveData();
+      notifyListeners();
+    }
   }
   
   void clearData() {
