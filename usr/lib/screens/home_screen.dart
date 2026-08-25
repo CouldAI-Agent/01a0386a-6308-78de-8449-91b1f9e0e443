@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import '../models/time_entry.dart';
 import '../state/time_tracker_state.dart';
 import 'weekly_summary_screen.dart';
 
@@ -208,13 +209,11 @@ class _DailyView extends StatelessWidget {
       );
     }
 
-    final updatedEntry = TimeEntry(
-      id: entry.id,
-      punchIn: updatedPunchIn,
-      punchOut: updatedPunchOut ?? entry.punchOut,
+    state.updateEntry(
+      entry.id,
+      updatedPunchIn,
+      updatedPunchOut ?? entry.punchOut,
     );
-
-    state.updateEntry(updatedEntry);
   }
 }
 
